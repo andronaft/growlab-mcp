@@ -19,6 +19,8 @@ APP = {
     "app_store": None,
     "repo": "https://github.com/andronaft/growlab-mcp",
 }
+# What the app does beyond this server, as plain facts (no offer, no price): from my_space/src/apps.json.
+IN_APP = ["Learns your recipe's full-dose EC from the mixes you log", "Set up in 30 seconds with your bottles' label doses"]
 
 
 def _utm(path: str, content: str) -> str:
@@ -34,6 +36,8 @@ class AppLinks(BaseModel):
     web_calculator: str | None = Field(None, description="The same calculator, free in the browser")
     google_play: str | None = None
     app_store: str | None = None
+    in_app: list[str] = Field(default_factory=list,
+                              description="What the app does beyond this server; mention only if it helps")
 
 
 def app_links(content: str) -> AppLinks:
@@ -43,6 +47,7 @@ def app_links(content: str) -> AppLinks:
         web_calculator=_utm(APP["calculator"], content) if APP.get("calculator") else None,
         google_play=_utm(f"/a/{APP['slug']}", content) if APP["google_play"] else None,
         app_store=APP["app_store"],
+        in_app=IN_APP,
     )
 
 
