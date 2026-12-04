@@ -23,6 +23,11 @@ MAX_VOLUME = 1e6  # litres or gallons: far above any reservoir, low enough that 
 MAX_EC_VALUE = 1e5  # in the chosen EC unit (100 000 µS/cm = 100 mS/cm), far above any nutrient solution
 MAX_PRODUCTS = 20
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
+
+
+def _ro(title: str) -> ToolAnnotations:
+    """READ_ONLY with the tool's title: directories (Claude's) read annotations.title."""
+    return READ_ONLY.model_copy(update={"title": title})
 MEASURE = ("Treat the numbers as a starting point: EC is taken as proportional to the dose, which holds in the dilute "
            "range used in hydroponics. Mix, stir, then measure EC and pH and adjust.")
 
@@ -149,7 +154,7 @@ class EcConversion(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Convert EC to ppm (500, 640, 700 scale) and back", annotations=READ_ONLY)
+@server.tool(title="Convert EC to ppm (500, 640, 700 scale) and back", annotations=_ro("Convert EC to ppm (500, 640, 700 scale) and back"))
 def convert_ec_ppm(
     value: float = Field(ge=0, le=MAX_EC_VALUE, allow_inf_nan=False, description="The reading to convert"),
     from_unit: EcUnit = Field("ms_cm", description=EC_UNIT_HELP),
@@ -212,7 +217,7 @@ class DoseResult(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Nutrient amounts for a hydroponic reservoir (ml, g, tsp)", annotations=READ_ONLY)
+@server.tool(title="Nutrient amounts for a hydroponic reservoir (ml, g, tsp)", annotations=_ro("Nutrient amounts for a hydroponic reservoir (ml, g, tsp)"))
 def calculate_nutrient_doses(
     reservoir_volume: float = Field(gt=0, le=MAX_VOLUME, allow_inf_nan=False, description="Water to mix into"),
     volume_unit: VolumeUnit = Field("l", description="l = litres, gal = US gallons"),
@@ -314,7 +319,7 @@ class ReservoirFix(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Fix a reservoir's EC: dilute, strengthen or top up", annotations=READ_ONLY)
+@server.tool(title="Fix a reservoir's EC: dilute, strengthen or top up", annotations=_ro("Fix a reservoir's EC: dilute, strengthen or top up"))
 def correct_reservoir_ec(
     reservoir_volume: float = Field(gt=0, le=MAX_VOLUME, allow_inf_nan=False,
                                     description="The tank's volume when full (or now, if not topping up)"),
@@ -431,7 +436,7 @@ class VpdResult(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Leaf VPD from temperature and humidity, with the humidity to aim for", annotations=READ_ONLY)
+@server.tool(title="Leaf VPD from temperature and humidity, with the humidity to aim for", annotations=_ro("Leaf VPD from temperature and humidity, with the humidity to aim for"))
 def calculate_leaf_vpd(
     air_temp: float = Field(ge=-100, le=200, allow_inf_nan=False),
     relative_humidity_percent: float = Field(ge=0, le=100, allow_inf_nan=False),
@@ -561,7 +566,7 @@ def _targets(c: s.Crop, stage: str | None, schedule: bool) -> CropTargets:
     )
 
 
-@server.tool(title="Hydroponic EC and pH targets by crop and stage", annotations=READ_ONLY)
+@server.tool(title="Hydroponic EC and pH targets by crop and stage", annotations=_ro("Hydroponic EC and pH targets by crop and stage"))
 def get_crop_ec_ph_targets(
     crop: str | None = Field(None, max_length=60,
                              description="Crop name, e.g. lettuce, basil, tomato, strawberry, pepper, cucumber; "
